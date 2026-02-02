@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For Denis 💖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box;}
+
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+
+  background-color:#0b3d2e;
+  background-image:url("ella.png");
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:contain;
+
+  height:100vh;
+  overflow:hidden;
+}
+
+/* first screen */
+
+#intro{
+  position:fixed;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:5;
+}
+
+.screen{
+  background:white;
+  padding:15px 12px;
+  border-radius:10px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.15);
+  max-width:220px;
+  width:90%;
+  text-align:center;
+}
+
+.hidden{display:none;}
+
+#startBtn{
+  padding:12px 22px;
+  font-size:16px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  background:#ff4d6d;
+  color:white;
+}
+
+/* valentine box now stays at bottom */
+
+#valentine{
+  position:fixed;
+  left:50%;
+  bottom:16px;
+  transform:translateX(-50%);
+  z-index:5;
+}
+
+#valentine h1{
+  margin-top:0;
+  font-style:italic;
+  font-size:17px;
+}
+
+.buttons{
+  position:relative;
+  height:140px;
+  margin-top:15px;
+}
+
+#yesBtn{
+  padding:14px 32px;
+  font-size:18px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  background:#38b000;
+  color:white;
+}
+
+#noBtn{
+  position:absolute;
+  padding:8px 14px;
+  font-size:12px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  background:#adb5bd;
+  color:#333;
+  left:50%;
+  top:80px;
+  transform:translateX(-50%);
+}
+
+#result{
+  font-size:16px;
+  margin-top:10px;
+  color:#38b000;
+  font-weight:600;
+}
+
+/* hearts */
+
+.heart{
+  position:fixed;
+  font-size:26px;
+  pointer-events:none;
+  animation:floatUp 2s ease-out forwards;
+  z-index:3;
+}
+
+@keyframes floatUp{
+  from{transform:translateY(0) scale(1);opacity:1;}
+  to{transform:translateY(-120px) scale(1.4);opacity:0;}
+}
+
+/* YES rain */
+
+.yesDrop{
+  position:fixed;
+  top:-40px;
+  color:white;
+  font-weight:800;
+  font-size:26px;
+  pointer-events:none;
+  animation:yesFall 2.2s linear forwards;
+  z-index:4;
+}
+
+@keyframes yesFall{
+  to{
+    transform:translateY(110vh);
+    opacity:0.8;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="intro">
+  <div class="screen">
+    <button id="startBtn">Click For Denis</button>
+  </div>
+</div>
+
+<div id="valentine" class="screen hidden">
+  <h1>Will you be my Valentine? 💖</h1>
+
+  <div class="buttons" id="playArea">
+    <button id="yesBtn">YES</button>
+    <button id="noBtn">No</button>
+  </div>
+
+  <div id="result"></div>
+</div>
+
+<script>
+const intro = document.getElementById("intro");
+const valentine = document.getElementById("valentine");
+const startBtn = document.getElementById("startBtn");
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
+const playArea = document.getElementById("playArea");
+const result = document.getElementById("result");
+
+let moveInterval;
+let heartInterval;
+let yesRainInterval;
+
+startBtn.addEventListener("click",()=>{
+  intro.classList.add("hidden");
+  valentine.classList.remove("hidden");
+  heartInterval = setInterval(popHeartFromFlower,350);
+});
+
+/* fast NO button */
+
+function moveNoButton(){
+  const areaRect = playArea.getBoundingClientRect();
+  const btnRect = noBtn.getBoundingClientRect();
+
+  const maxX = areaRect.width - btnRect.width;
+  const maxY = areaRect.height - btnRect.height;
+
+  noBtn.style.left = Math.random()*maxX + "px";
+  noBtn.style.top  = Math.random()*maxY + "px";
+}
+
+noBtn.addEventListener("mouseenter",()=>{
+  if(!moveInterval){
+    moveNoButton();
+    moveInterval = setInterval(moveNoButton,240);
+  }
+});
+
+noBtn.addEventListener("mousedown",(e)=>{
+  e.preventDefault();
+  moveNoButton();
+});
+
+/* hearts from flower area */
+
+function popHeartFromFlower(){
+  const x = window.innerWidth * 0.58;
+  const y = window.innerHeight * 0.43;
+
+  const h = document.createElement("div");
+  h.className = "heart";
+  h.textContent = "❤️";
+
+  h.style.left = (x + Math.random()*30-15) + "px";
+  h.style.top  = (y + Math.random()*20-10) + "px";
+
+  document.body.appendChild(h);
+
+  setTimeout(()=>h.remove(),2000);
+}
+
+/* YES rain */
+
+function dropYes(){
+  const y = document.createElement("div");
+  y.className = "yesDrop";
+  y.textContent = "YES";
+
+  y.style.left = Math.random()*window.innerWidth + "px";
+  y.style.fontSize = (18 + Math.random()*14) + "px";
+
+  document.body.appendChild(y);
+
+  setTimeout(()=>y.remove(),2200);
+}
+
+/* YES click */
+
+yesBtn.addEventListener("click",()=>{
+
+  clearInterval(moveInterval);
+  clearInterval(heartInterval);
+
+  result.textContent = "Yaaaay 💖";
+
+  yesRainInterval = setInterval(dropYes,120);
+
+  setTimeout(()=>{
+    const text = encodeURIComponent(
+      "Hi Denis 💖\n\nI chose YES on your Valentine page."
+    );
+    window.location.href =
+      "https://wa.me/254796804177?text=" + text;
+  },1200);
+});
+
+/* NO click – still sends you the answer */
+
+noBtn.addEventListener("click",()=>{
+
+  const text = encodeURIComponent(
+    "Hi Denis.\n\nI chose NO on your Valentine page."
+  );
+
+  window.location.href =
+    "https://wa.me/254796804177?text=" + text;
+});
+</script>
+
+</body>
+</html>
